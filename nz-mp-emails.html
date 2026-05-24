@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NZ MPs – Email Directory</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1eb;
+    --ink: #1a1a1a;
+    --muted: #6b6560;
+    --accent: #b5341c;
+    --border: #d9d3c8;
+    --card: #ffffff;
+    --national: #2b5ea7;
+    --act: #ffd000;
+    --act-text: #1a1a1a;
+    --nzfirst: #000000;
+    --labour: #cc1e2e;
+    --green: #2a7a3b;
+    --maori: #c8102e;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Source Code Pro', monospace;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header {
+    max-width: 860px;
+    margin: 0 auto 2.5rem;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 1.2rem;
+  }
+
+  header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.6rem, 4vw, 2.6rem);
+    letter-spacing: -0.5px;
+    line-height: 1.1;
+  }
+
+  header p {
+    margin-top: 0.4rem;
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .controls {
+    max-width: 860px;
+    margin: 0 auto 1.5rem;
+    display: flex;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .controls input {
+    flex: 1;
+    min-width: 180px;
+    padding: 0.5rem 0.8rem;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.82rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .controls input:focus { border-color: var(--accent); }
+
+  .filter-btn {
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  .section {
+    max-width: 860px;
+    margin: 0 auto 2rem;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.4rem;
+    border-bottom: 1.5px solid var(--border);
+  }
+
+  .party-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .section-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    letter-spacing: 0.02em;
+  }
+
+  .section-header .count {
+    margin-left: auto;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .email-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .email-row {
+    display: flex;
+    align-items: center;
+    padding: 0.38rem 0.5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--card);
+    transition: background 0.12s;
+  }
+  .email-row:first-child { border-top: 1px solid var(--border); }
+  .email-row:hover { background: #faf7f2; }
+
+  .email-row a {
+    font-size: 0.82rem;
+    color: var(--ink);
+    text-decoration: none;
+    letter-spacing: 0.01em;
+    flex: 1;
+    transition: color 0.15s;
+  }
+  .email-row a:hover { color: var(--accent); }
+
+  .copy-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.2rem 0.4rem;
+    color: var(--muted);
+    font-size: 0.7rem;
+    font-family: 'Source Code Pro', monospace;
+    opacity: 0;
+    transition: opacity 0.15s, color 0.15s;
+    letter-spacing: 0.05em;
+  }
+  .email-row:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { color: var(--accent); }
+  .copy-btn.copied { color: #2a7a3b; opacity: 1; }
+
+  .copy-all-btn {
+    padding: 0.5rem 1rem;
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font-family: 'Source Code Pro', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background 0.15s;
+    margin-left: auto;
+  }
+  .copy-all-btn:hover { background: var(--accent); border-color: var(--accent); }
+
+  .hidden { display: none !important; }
+
+  footer {
+    max-width: 860px;
+    margin: 2rem auto 0;
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  @media (max-width: 500px) {
+    .controls { flex-direction: column; }
+    .controls input { min-width: unset; width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>NZ Parliament<br>Email Directory</h1>
+  <p>54th Parliament · 123 Members · Sorted A–Z within party</p>
+</header>
+
+<div class="controls">
+  <input type="text" id="search" placeholder="Search name or email…" oninput="filterAll()">
+  <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+  <button class="filter-btn" onclick="setFilter('government', this)">Government</button>
+  <button class="filter-btn" onclick="setFilter('opposition', this)">Opposition</button>
+  <button class="copy-all-btn" onclick="copyAll()">Copy All</button>
+</div>
+
+<div id="directory"></div>
+
+<footer>parliament.govt.nz &nbsp;·&nbsp; Email addresses are publicly listed</footer>
+
+<script>
+const parties = [
+  {
+    name: "National Party",
+    side: "government",
+    color: "#2b5ea7",
+    emails: [
+      "miles.anderson@parliament.govt.nz",
+      "andrew.bayly@parliament.govt.nz",
+      "carl.bates@parliament.govt.nz",
+      "dan.bidois@parliament.govt.nz",
+      "chris.bishop@parliament.govt.nz",
+      "cameron.brewer@parliament.govt.nz",
+      "simeon.brown@parliament.govt.nz",
+      "gerry.brownlee@parliament.govt.nz",
+      "mike.butterick@parliament.govt.nz",
+      "hamish.campbell@parliament.govt.nz",
+      "carlos.cheung@parliament.govt.nz",
+      "tim.costley@parliament.govt.nz",
+      "matt.doocey@parliament.govt.nz",
+      "greg.fleming@parliament.govt.nz",
+      "paulo.garcia@parliament.govt.nz",
+      "paul.goldsmith@parliament.govt.nz",
+      "nicola.grigg@parliament.govt.nz",
+      "ryan.hamilton@parliament.govt.nz",
+      "dana.kirkpatrick@parliament.govt.nz",
+      "barbara.kuriger@parliament.govt.nz",
+      "melissa.lee@parliament.govt.nz",
+      "nancy.lu@parliament.govt.nz",
+      "christopher.luxon@parliament.govt.nz",
+      "david.macleod@parliament.govt.nz",
+      "grant.mccallum@parliament.govt.nz",
+      "todd.mcclay@parliament.govt.nz",
+      "james.meager@parliament.govt.nz",
+      "mark.mitchell@parliament.govt.nz",
+      "joseph.mooney@parliament.govt.nz",
+      "rima.nakhle@parliament.govt.nz",
+      "katie.nimon@parliament.govt.nz",
+      "chris.penk@parliament.govt.nz",
+      "tama.potaka@parliament.govt.nz",
+      "maureen.pugh@parliament.govt.nz",
+      "suze.redmayne@parliament.govt.nz",
+      "shane.reti@parliament.govt.nz",
+      "tom.rutherford@parliament.govt.nz",
+      "penny.simmonds@parliament.govt.nz",
+      "scott.simpson@parliament.govt.nz",
+      "stuart.smith@parliament.govt.nz",
+      "erica.stanford@parliament.govt.nz",
+      "sam.uffindell@parliament.govt.nz",
+      "louise.upston@parliament.govt.nz",
+      "tim.vandemolen@parliament.govt.nz",
+      "simon.watts@parliament.govt.nz",
+      "catherine.wedd@parliament.govt.nz",
+      "vanessa.weenink@parliament.govt.nz",
+      "nicola.willis@parliament.govt.nz"
+    ]
+  },
+  {
+    name: "ACT Party",
+    side: "government",
+    color: "#e6b800",
+    emails: [
+      "mark.cameron@parliament.govt.nz",
+      "karen.chhour@parliament.govt.nz",
+      "simon.court@parliament.govt.nz",
+      "andrew.hoggard@parliament.govt.nz",
+      "cameron.luxton@parliament.govt.nz",
+      "laura.mcclure@parliament.govt.nz",
+      "nicole.mckee@parliament.govt.nz",
+      "parmjeet.parmar@parliament.govt.nz",
+      "david.seymour@parliament.govt.nz",
+      "todd.stephenson@parliament.govt.nz",
+      "brooke.vanvelden@parliament.govt.nz"
+    ]
+  },
+  {
+    name: "New Zealand First",
+    side: "government",
+    color: "#333333",
+    emails: [
+      "jamie.arbuckle@parliament.govt.nz",
+      "casey.costello@parliament.govt.nz",
+      "andy.foster@parliament.govt.nz",
+      "shane.jones@parliament.govt.nz",
+      "jenny.marcroft@parliament.govt.nz",
+      "mark.patterson@parliament.govt.nz",
+      "winston.peters@parliament.govt.nz",
+      "david.wilsonmp@parliament.govt.nz"
+    ]
+  },
+  {
+    name: "Labour Party",
+    side: "opposition",
+    color: "#cc1e2e",
+    emails: [
+      "virginia.andersen@parliament.govt.nz",
+      "camilla.belich@parliament.govt.nz",
+      "glen.bennett@parliament.govt.nz",
+      "rachel.boyack@parliament.govt.nz",
+      "rachel.brooking@parliament.govt.nz",
+      "georgie.dansey@parliament.govt.nz",
+      "reuben.davidson@parliament.govt.nz",
+      "barbara.edmonds@parliament.govt.nz",
+      "shanan.halbert@parliament.govt.nz",
+      "chris.hipkins@parliament.govt.nz",
+      "willie.jackson@parliament.govt.nz",
+      "ingrid.leary@parliament.govt.nz",
+      "jo.luxton@parliament.govt.nz",
+      "kieran.mcanulty@parliament.govt.nz",
+      "tracey.mclellan@parliament.govt.nz",
+      "damien.oconnor@parliament.govt.nz",
+      "greg.oconnor@parliament.govt.nz",
+      "willow-jean.prime@parliament.govt.nz",
+      "priyanca.radhakrishnan@parliament.govt.nz",
+      "dan.rosewarne@parliament.govt.nz",
+      "deborah.russell@parliament.govt.nz",
+      "jenny.salesa@parliament.govt.nz",
+      "carmel.sepuloni@parliament.govt.nz",
+      "lemauga.lydia.sosene@parliament.govt.nz",
+      "cushla.tangaere-manuel@parliament.govt.nz",
+      "jan.tinetti@parliament.govt.nz",
+      "phil.twyford@parliament.govt.nz",
+      "tangi.utikere@parliament.govt.nz",
+      "ayesha.verrall@parliament.govt.nz",
+      "vanushi.walters@parliament.govt.nz",
+      "duncan.webb@parliament.govt.nz",
+      "helen.white@parliament.govt.nz",
+      "arena.williams@parliament.govt.nz",
+      "megan.woods@parliament.govt.nz"
+    ]
+  },
+  {
+    name: "Green Party",
+    side: "opposition",
+    color: "#2a7a3b",
+    emails: [
+      "steve.abel@parliament.govt.nz",
+      "kahurangi.carter@parliament.govt.nz",
+      "marama.davidson@parliament.govt.nz",
+      "mike.davidson@parliament.govt.nz",
+      "julieanne.genter@parliament.govt.nz",
+      "francisco.hernandez@parliament.govt.nz",
+      "huhana.lyndon@parliament.govt.nz",
+      "ricardo.march@parliament.govt.nz",
+      "tamatha.paul@parliament.govt.nz",
+      "lan.pham@parliament.govt.nz",
+      "chloe.swarbrick@parliament.govt.nz",
+      "teanau.tuiono@parliament.govt.nz",
+      "celia.wade-brown@parliament.govt.nz",
+      "scott.willis@parliament.govt.nz",
+      "lawrence.xu-nan@parliament.govt.nz"
+    ]
+  },
+  {
+    name: "Te Pāti Māori",
+    side: "opposition",
+    color: "#c8102e",
+    emails: [
+      "oriini.kaipara@parliament.govt.nz",
+      "hana-rawhiti.maipi-clarke@parliament.govt.nz",
+      "debbie.ngarewa-packer@parliament.govt.nz",
+      "rawiri.waititi@parliament.govt.nz"
+    ]
+  }
+];
+
+let currentFilter = 'all';
+let currentSearch = '';
+
+function render() {
+  const dir = document.getElementById('directory');
+  dir.innerHTML = '';
+
+  parties.forEach(party => {
+    const filtered = party.emails.filter(e =>
+      (currentFilter === 'all' || party.side === currentFilter) &&
+      (!currentSearch || e.includes(currentSearch.toLowerCase()))
+    );
+    if (!filtered.length) return;
+
+    const section = document.createElement('div');
+    section.className = 'section';
+    section.innerHTML = `
+      <div class="section-header">
+        <div class="party-dot" style="background:${party.color}"></div>
+        <h2>${party.name}</h2>
+        <span class="count">${filtered.length} MP${filtered.length !== 1 ? 's' : ''}</span>
+      </div>
+      <div class="email-grid">
+        ${filtered.map(e => `
+          <div class="email-row">
+            <a href="mailto:${e}">${e}</a>
+            <button class="copy-btn" onclick="copyOne(this, '${e}')">copy</button>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    dir.appendChild(section);
+  });
+}
+
+function filterAll() {
+  currentSearch = document.getElementById('search').value.trim();
+  render();
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function copyOne(btn, email) {
+  navigator.clipboard.writeText(email);
+  btn.textContent = '✓';
+  btn.classList.add('copied');
+  setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1500);
+}
+
+function copyAll() {
+  const visibleEmails = [];
+  parties.forEach(party => {
+    if (currentFilter !== 'all' && party.side !== currentFilter) return;
+    party.emails.forEach(e => {
+      if (!currentSearch || e.includes(currentSearch.toLowerCase())) visibleEmails.push(e);
+    });
+  });
+  navigator.clipboard.writeText(visibleEmails.join('\n'));
+  const btn = document.querySelector('.copy-all-btn');
+  btn.textContent = '✓ Copied!';
+  setTimeout(() => btn.textContent = 'Copy All', 2000);
+}
+
+render();
+</script>
+</body>
+</html>
